@@ -3,7 +3,7 @@ import numpy as np
 
 
 class Vocabulary:
-    """Explaination here
+    """Vocabulary class that builds a mapping from words to integer ids, keeps track of word frequencies, and provides methods for negative sampling and subsampling.
 
     Args:
         tokens (list[str]): Token sequence used to build the vocabulary.
@@ -31,7 +31,7 @@ class Vocabulary:
         self._build_noise_table()
 
     def _build_noise_table(self, table_size: int = 100_000):
-        """Explaination here
+        """Build a precomputed noise table for efficient negative sampling.
 
         Args:
             table_size (int): Size of precomputed noise table.
@@ -49,7 +49,7 @@ class Vocabulary:
         self._table_ptr = 0
 
     def sample_negatives(self, k: int, exclude: set[int]) -> np.ndarray:
-        """Explaination here
+        """Sample negative ids for a given set of positive ids.
 
         Args:
             k (int): Number of negatives to sample.
@@ -76,7 +76,7 @@ class Vocabulary:
         centre_ids: np.ndarray,
         pos_ids: np.ndarray,
     ) -> np.ndarray:
-        """Explaination here
+        """Sample negative ids for a batch of centre and context ids.
 
         Args:
             batch_size (int): Batch size (rows).
@@ -94,7 +94,7 @@ class Vocabulary:
         return negs
 
     def subsample_prob(self, word_id: int, t: float = 1e-4) -> float:
-        """Explaination here
+        """Compute the probability of keeping a word based on its frequency.
 
         Args:
             word_id (int): Word id to compute keep probability for.

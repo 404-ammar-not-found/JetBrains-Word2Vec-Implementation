@@ -1,5 +1,6 @@
 import numpy as np
 from vocab import Vocabulary
+from utility import sigmoid
 
 try:
     import cupy as cp
@@ -10,20 +11,22 @@ except ImportError:
     CUPY_AVAILABLE = False
 
 
-def _sigmoid(xp, x):
-    """Backend-agnostic sigmoid."""
-    x = xp.clip(x, -20, 20)
-    return 1.0 / (1.0 + xp.exp(-x))
+def to_backend(x):
+    """
+    Convert array to backend-agnostic format.
 
-
-def _to_numpy(x):
+    Args:
+        x (np.ndarray or cp.ndarray): Input array.
+    Returns:
+        np.ndarray or cp.ndarray: Array on the appropriate backend.
+    """
     if CUPY_AVAILABLE and isinstance(x, cp.ndarray):
         return cp.asnumpy(x)
     return np.asarray(x)
 
 
 class Word2VecModel:
-    """Explaination here
+    """ Word2Vec skip-gram with negative sampling (SGNS) model implementation. Uses separate matrices for centre and context embeddings, and supports GPU acceleration with CuPy if available.
 
     Args:
         vocab_size (int): Vocabulary size.
@@ -57,7 +60,7 @@ class Word2VecModel:
         pos_ids: np.ndarray,
         neg_ids: np.ndarray,
     ) -> tuple[float, dict]:
-        """Explaination here
+        """Perform forward pass through the model.
 
         Args:
             centre_ids (np.ndarray): Centre word ids (B,).
@@ -80,8 +83,8 @@ class Word2VecModel:
         s_pos = xp.einsum("bd,bd->b", v_c, u_o)
         s_neg = xp.einsum("bd,bkd->bk", v_c, u_neg)
 
-        sig_pos = _sigmoid(xp, s_pos)
-        sig_neg = _sigmoid(xp, s_neg)
+        sig_pos = sigmoid(xp, s_pos)
+        sig_neg = sigmoid(xp, s_neg)
 
         loss = -xp.log(sig_pos + 1e-10).mean() - xp.log(1 - sig_neg + 1e-10).mean()
 
@@ -96,10 +99,10 @@ class Word2VecModel:
             "neg_ids": neg_ids,
             "B": int(centre_ids.shape[0]),
         }
-        return float(_to_numpy(loss)), cache
+        return float(to_backend(loss)), cache
 
     def backward(self, cache: dict) -> dict:
-        """Explaination here
+        """Perform backward pass through the model.
 
         Args:
             cache (dict): Cached forward intermediates.
@@ -132,7 +135,7 @@ class Word2VecModel:
         }
 
     def update(self, cache: dict, grads: dict, lr: float):
-        """Explaination here
+        """Update embeddings using computed gradients.
 
         Args:
             cache (dict): Cached forward intermediates.
@@ -157,7 +160,7 @@ class Word2VecModel:
         )
 
     def get_vector(self, word: str, vocab: Vocabulary) -> np.ndarray | None:
-        """Explaination here
+        """Get the embedding for a given word.
 
         Args:
             word (str): Token to lookup.
@@ -169,15 +172,15 @@ class Word2VecModel:
         wid = vocab.word2id.get(word)
         if wid is None:
             return None
-        return _to_numpy(self.W[wid])
+        return to_backend(self.W[wid])
 
     def get_embeddings_numpy(self) -> np.ndarray:
-        """Explaination here
+        """Get the centre embeddings on CPU.
 
         Returns:
             np.ndarray: Centre embeddings on CPU.
         """
-        return _to_numpy(self.W)
+        return to_backend(self.W)
 
     def most_similar(
         self,
@@ -185,7 +188,7 @@ class Word2VecModel:
         vocab: Vocabulary,
         topn: int = 10,
     ) -> list[tuple[str, float]]:
-        """Explaination here
+        """Find the most similar words to a given query word based on cosine similarity.
 
         Args:
             word (str): Query token.

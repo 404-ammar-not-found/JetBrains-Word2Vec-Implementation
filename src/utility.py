@@ -2,8 +2,8 @@ import numpy as np
 from vocab import Vocabulary
 
 
-def sigmoid(x: np.ndarray | float) -> np.ndarray | float:
-    """Explaination here
+def sigmoid(xp : np.lib.NDArray, x: np.ndarray | float) -> np.ndarray | float:
+    """Sigmoid function with input clipping for numerical stability
 
     Args:
         x (np.ndarray | float): Input value or array.
@@ -11,12 +11,11 @@ def sigmoid(x: np.ndarray | float) -> np.ndarray | float:
     Returns:
         np.ndarray | float: Sigmoid applied elementwise.
     """
-    x = np.clip(x, -20, 20)
-    return 1.0 / (1.0 + np.exp(-x))
-
+    x = xp.clip(x, -20, 20)
+    return 1.0 / (1.0 + xp.exp(-x))
 
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
-    """Explaination here
+    """Compute cosine similarity between two vectors.
 
     Args:
         a (np.ndarray): First vector.
@@ -35,7 +34,7 @@ def build_skipgram_pairs(
     window: int = 5,
     subsample_t: float = 1e-4,
 ) -> list[tuple[int, int]]:
-    """Explaination here
+    """Build skip-gram pairs from a sequence of tokens. Could be optimised  
 
     Args:
         tokens (list[str]): Sequence of tokens.

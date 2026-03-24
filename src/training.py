@@ -20,7 +20,7 @@ def train(
     log_every: int = 5_000,
     subsample_t: float = 1e-4,
 ) -> tuple["Word2VecModel", "Vocabulary"]:
-    """Explaination here
+    """This is the main training loop for the skip-gram with negative sampling (SGNS) model"
 
     Args:
         tokens (list[str]): Token sequence to train on.
@@ -67,13 +67,13 @@ def train(
     print("─" * 60)
 
     model = Word2VecModel(vocab.size, embed_dim)
-    total_steps = epochs * n_batches          # steps = batches now
+    total_steps = epochs * n_batches          
     step = 0
     t0 = time.time()
     losses: list[float] = []
 
     for epoch in tqdm(range(1, epochs + 1)):
-        np.random.shuffle(pairs_arr)          # in-place, fast on ndarray
+        np.random.shuffle(pairs_arr)          
         epoch_loss = 0.0
 
         for batch_start in range(0, N, batch_size):
@@ -82,18 +82,17 @@ def train(
             pos_ids    = batch[:, 1]          # (B,)
             B          = len(centre_ids)
 
-            # ── lr schedule (per batch-step) ───────────────────────
+            #  lr schedule (per batch-step) 
             progress = step / max(total_steps, 1)
-            # Scale learning rate by batch size (keep per-sample update magnitude)
             lr = max(init_lr * (1 - progress), min_lr)
 
-            # ── negative sampling for whole batch at once ──────────
+            #  negative sampling for whole batch at once 
             # shape: (B, K)  — one row of K negatives per pair
             neg_ids = vocab.sample_negatives_batch(
                 B, neg_samples, centre_ids, pos_ids
             )
 
-            # ── forward / backward / update ────────────────────────
+            #  forward / backward / update 
             loss, cache = model.forward(centre_ids, pos_ids, neg_ids)
             epoch_loss += loss
             losses.append(float(loss))
@@ -119,12 +118,11 @@ def train(
 
         avg = epoch_loss / n_batches
         print(
-            f"  ✓ Epoch {epoch} done — mean loss: {avg:.4f}  "
+            f"Epoch {epoch} done — mean loss: {avg:.4f}  "
             f"[{time.time() - t0:.1f}s elapsed]"
         )
 
-    print("─" * 60)
-    # ── Plot loss curve if matplotlib is available
+    # Plot loss curve if losses is available
     if losses:
 
         plt.figure(figsize=(6, 4))

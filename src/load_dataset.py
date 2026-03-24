@@ -4,7 +4,7 @@ import nltk
 from nltk.corpus import brown
 
 def load_corpus(filepath: str | None = None) -> list[str]:
-    """Explaination here
+    """This loads the corpus if `filepath` is given, otherwise it defaults to the Brown corpus from NLTK. It also lowercases and removes non-letter characters.
 
     Args:
         filepath (str | None): Path to a text dataset file.
